@@ -416,8 +416,8 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      <section className="home-steps" ref={stepsRef}>
+{/*
+       <section className="home-steps" ref={stepsRef}>
         <h2 className="home-steps-title">{t("home.steps.title")}</h2>
         <div className="home-steps-grid">
           <div className="home-step">
@@ -437,7 +437,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
+*/}
       <section className="home-platforms" ref={platformsRef}>
         <h3>{t("home.platforms")}</h3>
         <div className="home-platform-icons">
