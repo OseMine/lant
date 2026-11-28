@@ -36,7 +36,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://lant.lol";
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "lant - One link to rule them all",
+    default: "lant",
     template: "%s | lant",
   },
   description: "Share your favorite music across any platform. One universal link that opens in Spotify, Apple Music, Deezer, Tidal, YouTube, and more. Works with lyrics, previews, and QR codes.",
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: BASE_URL,
     siteName: "lant",
-    title: "lant - One link to rule them all",
+    title: "lant",
     description: "One universal link for all music platforms. Share songs, albums, and artists across Spotify, Apple Music, Deezer, Tidal, YouTube, and more.",
     images: [
       {
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "lant - One link to rule them all",
+    title: "lant",
     description: "One universal link for all music platforms. Share songs, albums, and artists across Spotify, Apple Music, Deezer, Tidal, YouTube, and more.",
     images: ["/api/og?title=lant&artist=Share Music Anywhere"],
     creator: "@lantApp",

@@ -1,19 +1,47 @@
 "use client";
 
-import { createContext, useContext, useMemo, useCallback, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  type ReactNode,
+} from "react";
 
-export type Locale = "en" | "es" | "ja";
+export type Locale = "en" | "es" | "ja" | "de" | "de-at";
 
 function detectLocale(): Locale {
-  if (typeof navigator === "undefined") return "en";
-  const lang = navigator.language || (navigator as any).userLanguage || "en";
-  const code = lang.toLowerCase().split("-")[0];
+  if (typeof window === "undefined") return "en";
+
+  const urlLang = new URLSearchParams(window.location.search)
+    .get("lang")
+    ?.toLowerCase();
+
+  if (urlLang === "de-at") return "de-at";
+
+  const browserLang = (
+    navigator.language ||
+    (navigator as any).userLanguage ||
+    "en"
+  ).toLowerCase();
+
+  const targetLang = urlLang || browserLang;
+
+  if (targetLang === "de-at") {
+    return Math.random() < 0.2 ? "de-at" : "de";
+  }
+
+  const code = targetLang.split("-")[0];
+  if (code === "de") return "de";
   if (code === "es") return "es";
   if (code === "ja") return "ja";
+
   return "en";
 }
 
 const translations: Record<Locale, Record<string, string>> = {
+  
   en: {
     "home.title": "lant",
     "home.tagline": "One link to rule them all",
@@ -75,6 +103,131 @@ const translations: Record<Locale, Record<string, string>> = {
     "unsupported.title": "Content not available",
     "unsupported.podcast": "This appears to be a podcast or audiobook. Cross-platform linking is not yet supported for this content type.",
     "unsupported.region": "This content is not available in your region.",
+  },
+  de: {
+    "home.title": "lant",
+    "home.tagline": "Ein Link, sie alle zu knechten",
+        "home.search.placeholder": "Paste a link or search...",
+    "home.search.resolving": "Arbeitet dran...",
+    "home.result.copy": "Kopieren",
+    "home.result.copied": "Kopiert!",
+    "home.result.view": "Seite ansehen",
+    "home.showcase.label": "In Aktion sehen",
+    "home.showcase.title": "lant ausprobieren",
+    "home.showcase.desc": "Jeder Link führt zu einer universellen Seite mit Optionen zum Öffnen auf jeder unterstützten Plattform.",
+    "home.steps.title": "Wie es funktioniert",
+    "home.steps.1.title": "kopiere einen Link",
+    "home.steps.1.desc": "Hol dir eine Share-URL aus deiner Lieblingsmusik-App.",
+    "home.steps.2.title": "Füge es hier ein",
+    "home.steps.2.desc": "Zieh es in das obige Eingabefeld und klicke auf Erstellen.",
+    "home.steps.3.title": "Teile überall",
+    "home.steps.3.desc": "Dein neuer Link funktioniert auf Spotify, Apple Music, Deezer, Tidal, YouTube und mehr.",
+    "home.platforms": "Unterstützte Plattformen",
+    "home.footer.api": "API docs & health",
+    "entity.tracklist": "Tracklist",
+    "entity.single": "Single",
+    "entity.album": "Album",
+    "entity.artist": "Künstler",
+    "entity.notOn": "Nicht auf {platform}",
+    "entity.openOn": "Öffne auf {platform}",
+    "entity.lyrics.title": "Songtext",
+    "entity.lyrics.instrumental": "Dies ist ein Instrumentalstück",
+    "entity.lyrics.unavailable": "Songtext nicht verfügbar",
+    "entity.lyrics.loading": "Songtext wird geladen...",
+    "entity.preview.title": "Preview",
+    "entity.preview.play": "Preview abspielen",
+    "entity.preview.pause": "Preview pausieren",
+    "entity.qr.title": "QR Code",
+    "entity.qr.download": "QR Code herunterladen",
+    "entity.history.title": "Letzte Links",
+    "entity.history.empty": "Noch keine letzten Links",
+    "entity.history.clear": "Verlauf löschen",
+    "entity.history.remove": "Entfernen",
+    "entity.embed.title": "Embed",
+    "entity.embed.copy": "Embed-Code kopieren",
+    "entity.embed.copied": "Kopiert!",
+    "entity.share.title": "Share",
+    "entity.share.copyLink": "Link kopieren",
+    "entity.share.qr": "QR Code",
+    "entity.share.embed": "Embed",
+    "error.title": "Error",
+    "error.message": "Fehler beim laden der Musikdaten. Versuche es erneut.",
+    "error.back": "Zurück zur Startseite",
+    "notFound.title": "Nicht gefunden",
+    "notFound.message": "Die Seite, die du suchst, existiert nicht.",
+    "notFound.back": "Zurück zur Startseite",
+    "api.title": "API Dokumentation",
+    "api.search": "Search",
+    "api.resolve": "Auflösen",
+    "api.health": "Health",
+    "api.examples": "Examples",
+    "api.playground": "Playground",
+    "unsupported.title": "Content nicht verfügbar",
+    "unsupported.podcast": "Dies scheint ein Podcast oder Hörbuch zu sein. Cross-Platform Linking wird für diesen Inhaltstyp noch nicht unterstützt.",
+    "unsupported.region": "Dieser Inhalt ist in deiner Region nicht verfügbar.",
+
+  },
+  "de-at": {
+    "home.title": "lant",
+    "home.tagline": "A Link, dass’d a Ruah hast",
+    "home.search.placeholder": "Pick an Link eine oder suach wos, Oida...",
+    "home.search.resolving": "Wart a bissl, i schau grod...",
+    "home.result.copy": "Fladern",
+    "home.result.copied": "Passt, is g’fladert!",
+    "home.result.view": "Schau ma’s uns an",
+    "home.showcase.label": "Schau da des an",
+    "home.showcase.title": "Probier amoi so a lant-Seitn",
+    "home.showcase.desc": "Jeder Link führt di auf a g’miatliche Seitn, wo’s da wurscht sei kann, wöche Musik-App de anderen verwenden.",
+    "home.steps.title": "Wia des Werkl rennt",
+    "home.steps.1.title": "Link schnappen",
+    "home.steps.1.desc": "Hoi da de Share-URL aus deiner Musik-App (ned hudeln!).",
+    "home.steps.2.title": "Do einepicken",
+    "home.steps.2.desc": "Schmeiß’n oben ins Kastl eine und druck auf Erstellen.",
+    "home.steps.3.title": "Überoi umadumschicken",
+    "home.steps.3.desc": "Dein neicher Link rennt auf Spotify, Apple Music, Deezer, Tidal, YouTube und dem ganzen restlichen Klumpat.",
+    "home.platforms": "Plattformen, de wos funktioniern",
+    "home.footer.api": "API-G’schichtln & Gsundheit",
+    "entity.tracklist": "Wos ois drauf is",
+    "entity.single": "Single",
+    "entity.album": "Scheibn",
+    "entity.artist": "Musikant",
+    "entity.notOn": "Gibt’s ned auf {platform}, Schas",
+    "entity.openOn": "Auf {platform} aufmochn",
+    "entity.lyrics.title": "Text zum Mitsinga",
+    "entity.lyrics.instrumental": "Do singt kana, nur G’fiedel",
+    "entity.lyrics.unavailable": "Text ham ma leider ned, tua ned raunzen",
+    "entity.lyrics.loading": "I suach den Text, stress ned...",
+    "entity.preview.title": "Hörprob",
+    "entity.preview.play": "Kurz einehorchen",
+    "entity.preview.pause": "Ruah gebn",
+    "entity.qr.title": "QR-Code",
+    "entity.qr.download": "QR-Code owelodn",
+    "entity.history.title": "De letzten Links",
+    "entity.history.empty": "Do is no nix drin, gähnende Leere",
+    "entity.history.clear": "Ois weghaun",
+    "entity.history.remove": "Weg damit",
+    "entity.embed.title": "Eibauen",
+    "entity.embed.copy": "Code fladern",
+    "entity.embed.copied": "Is kopiert, passt scho!",
+    "entity.share.title": "Weitersagen",
+    "entity.share.copyLink": "Link kopiern",
+    "entity.share.qr": "QR-Code",
+    "entity.share.embed": "Eibauen",
+    "error.title": "Geh na, a Schmarrn!",
+    "error.message": "De Musikdaten san o’g’stürzt. Probier’s halt nuamoi, wird scho wern.",
+    "error.back": "Z’ruck zum Start",
+    "notFound.title": "Nix g’fundn",
+    "notFound.message": "De Seitn gibt’s ned. Host di wohl verhaut, Oida.",
+    "notFound.back": "Z’ruck zum Start",
+    "api.title": "API-Beschreibung",
+    "api.search": "Suachn",
+    "api.resolve": "Auflösen",
+    "api.health": "Gsundheitscheck",
+    "api.examples": "Beispü",
+    "api.playground": "Spüwiesn",
+    "unsupported.title": "Des geht leider ned",
+    "unsupported.podcast": "Des schaut nach am Podcast oder Hörbuach aus. Des pockt des Werkl no ned, tut ma leid.",
+    "unsupported.region": "Des derfst bei uns in Österreich leider ned horchn. Blöde G’schicht.",
   },
   es: {
     "home.title": "lant",
@@ -210,7 +363,11 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const locale = useMemo(() => detectLocale(), []);
+  const [locale, setLocale] = useState<Locale>("en");
+
+  useEffect(() => {
+    setLocale(detectLocale());
+  }, []);
 
   const t = useCallback(
     (key: string, params?: Record<string, string>): string => {
