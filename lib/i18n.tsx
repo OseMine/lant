@@ -9,7 +9,26 @@ import {
   type ReactNode,
 } from "react";
 
-export type Locale = "en" | "es" | "ja" | "de" | "de-at";
+export type Locale =
+  | "en"
+  | "en-tolkien"
+  | "es"
+  | "ja"
+  | "de"
+  | "de-at"
+  | "de-tolkien"
+  | "sjn";
+
+const ALL_LOCALES: Locale[] = [
+  "en",
+  "en-tolkien",
+  "es",
+  "ja",
+  "de",
+  "de-at",
+  "de-tolkien",
+  "sjn",
+];
 
 function detectLocale(): Locale {
   if (typeof window === "undefined") return "en";
@@ -18,7 +37,11 @@ function detectLocale(): Locale {
     .get("lang")
     ?.toLowerCase();
 
-  if (urlLang === "de-at") return "de-at";
+  // 1. Direkter URL-Override (?lang=sjn, ?lang=de-tolkien, etc.)
+  if (urlLang && ALL_LOCALES.includes(urlLang as Locale)) {
+    if (urlLang === "elvish") return urlLang === "elvish" ? "sjn" : urlLang as Locale; // Legacy support for "elvish" as an alias for Sindarin
+    return urlLang as Locale;
+  }
 
   const browserLang = (
     navigator.language ||
@@ -28,20 +51,33 @@ function detectLocale(): Locale {
 
   const targetLang = urlLang || browserLang;
 
+  // 2. Globales Easter Egg: 1:500 Chance auf Elbisch (Sindarin)
+  if (Math.random() < 1 / 500) {
+    return "sjn";
+  }
+
+  // 3. Deutsch (inkl. Österreich 1:5 und Tolkien 1:100)
   if (targetLang === "de-at") {
-    return Math.random() < 0.2 ? "de-at" : "de";
+    const roll = Math.random();
+    if (roll < 0.01) return "de-tolkien"; // 1:100
+    if (roll < 0.21) return "de-at"; // 1:5
+    return "de";
   }
 
   const code = targetLang.split("-")[0];
-  if (code === "de") return "de";
+
+  if (code === "de") {
+    return Math.random() < 0.01 ? "de-tolkien" : "de"; // 1:100
+  }
+
   if (code === "es") return "es";
   if (code === "ja") return "ja";
 
-  return "en";
+  // 4. Englisch (Fallback) mit 1:100 Tolkien-Easter-Egg
+  return Math.random() < 0.01 ? "en-tolkien" : "en";
 }
 
 const translations: Record<Locale, Record<string, string>> = {
-  
   en: {
     "home.title": "lant",
     "home.tagline": "One link to rule them all",
@@ -104,10 +140,72 @@ const translations: Record<Locale, Record<string, string>> = {
     "unsupported.podcast": "This appears to be a podcast or audiobook. Cross-platform linking is not yet supported for this content type.",
     "unsupported.region": "This content is not available in your region.",
   },
+  "en-tolkien": {
+    "home.title": "lant",
+    "home.tagline": "One Link to rule them all, and in the Music bind them",
+    "home.search.placeholder": "Speak, friend, and paste a scroll...",
+    "home.search.resolving": "Consulting the Palantír...",
+    "home.result.copy": "Claim",
+    "home.result.copied": "Bound to thy hand!",
+    "home.result.view": "Gaze upon the scroll",
+    "home.showcase.label": "Behold the craft",
+    "home.showcase.title": "Test a lant parchment",
+    "home.showcase.desc": "Every link leads to a council of realms, allowing any fellowship to hear the song upon their chosen harp.",
+    "home.steps.title": "The Quest",
+    "home.steps.1.title": "Gather a link",
+    "home.steps.1.desc": "Take a share-rune from thy favored minstrel's hall.",
+    "home.steps.2.title": "Cast it into the fire",
+    "home.steps.2.desc": "Place it within the vessel above and forge the bond.",
+    "home.steps.3.title": "Send forth the riders",
+    "home.steps.3.desc": "Thy newly forged link travels across Spotify, Apple Music, Deezer, Tidal, YouTube, and all Middle-earth.",
+    "home.platforms": "Allied Realms",
+    "home.footer.api": "Lore of the API & Health",
+    "entity.tracklist": "The Lay of Songs",
+    "entity.single": "Ballad",
+    "entity.album": "Tome",
+    "entity.artist": "Minstrel",
+    "entity.notOn": "Unheard in the realm of {platform}",
+    "entity.openOn": "Journey to {platform}",
+    "entity.lyrics.title": "The Words of Power",
+    "entity.lyrics.instrumental": "No voice is raised; only instruments speak",
+    "entity.lyrics.unavailable": "The verses are lost to the ages",
+    "entity.lyrics.loading": "Deciphering the ancient runes...",
+    "entity.preview.title": "Whisper",
+    "entity.preview.play": "Hearken briefly",
+    "entity.preview.pause": "Silence the strings",
+    "entity.qr.title": "Dwarven Seal",
+    "entity.qr.download": "Etch Seal",
+    "entity.history.title": "Chronicles",
+    "entity.history.empty": "No tales recorded yet",
+    "entity.history.clear": "Burn the archives",
+    "entity.history.remove": "Banish",
+    "entity.embed.title": "Inscribe",
+    "entity.embed.copy": "Copy runes",
+    "entity.embed.copied": "Runes copied!",
+    "entity.share.title": "Spread Tidings",
+    "entity.share.copyLink": "Take the link",
+    "entity.share.qr": "Dwarven Seal",
+    "entity.share.embed": "Inscribe",
+    "error.title": "A Shadow Falls",
+    "error.message": "Darkness clouds the music lore. Steel thyself and try once more.",
+    "error.back": "Return to the Shire",
+    "notFound.title": "Lost in Mirkwood",
+    "notFound.message": "Not all those who wander are lost, yet this page truly does not exist.",
+    "notFound.back": "Return to the Shire",
+    "api.title": "The Red Book of APIs",
+    "api.search": "Seek",
+    "api.resolve": "Unravel",
+    "api.health": "Vitality",
+    "api.examples": "Tales",
+    "api.playground": "Training Grounds",
+    "unsupported.title": "Forbidden Lore",
+    "unsupported.podcast": "This appears to be a spoken chronicle or tome. Cross-realm linking is beyond our craft for such tales.",
+    "unsupported.region": "The Lords of this realm forbid this song in thy lands.",
+  },
   de: {
     "home.title": "lant",
     "home.tagline": "Ein Link, sie alle zu knechten",
-        "home.search.placeholder": "Paste a link or search...",
+    "home.search.placeholder": "Paste a link or search...",
     "home.search.resolving": "Arbeitet dran...",
     "home.result.copy": "Kopieren",
     "home.result.copied": "Kopiert!",
@@ -165,7 +263,68 @@ const translations: Record<Locale, Record<string, string>> = {
     "unsupported.title": "Content nicht verfügbar",
     "unsupported.podcast": "Dies scheint ein Podcast oder Hörbuch zu sein. Cross-Platform Linking wird für diesen Inhaltstyp noch nicht unterstützt.",
     "unsupported.region": "Dieser Inhalt ist in deiner Region nicht verfügbar.",
-
+  },
+  "de-tolkien": {
+    "home.title": "lant",
+    "home.tagline": "Ein Link, sie alle zu knechten, ins Musikreich zu treiben und ewig zu binden",
+    "home.search.placeholder": "Sprich, Freund, und füge eine Kunde ein...",
+    "home.search.resolving": "Befrage den Palantír...",
+    "home.result.copy": "Ergreifen",
+    "home.result.copied": "In deinen Besitz gebunden!",
+    "home.result.view": "Pergament betrachten",
+    "home.showcase.label": "Siehe die Schmiedekunst",
+    "home.showcase.title": "Prüfe eine lant-Schriftrolle",
+    "home.showcase.desc": "Jeder Link führt zum Rat der Reiche, auf dass jeder Gefährte die Weise auf seiner erwählten Harfe vernehme.",
+    "home.steps.title": "Die Fahrt",
+    "home.steps.1.title": "Erlange einen Link",
+    "home.steps.1.desc": "Nimm eine Kunde aus den Hallen deiner liebsten Barden.",
+    "home.steps.2.title": "Wirf ihn ins Feuer",
+    "home.steps.2.desc": "Lege ihn in das Gefäß oben und schmiede das Band.",
+    "home.steps.3.title": "Entsende die Boten",
+    "home.steps.3.desc": "Dein neu geschmiedeter Link reist über Spotify, Apple Music, Deezer, Tidal, YouTube und ganz Mittelerde.",
+    "home.platforms": "Verbündete Reiche",
+    "home.footer.api": "Kunde der API & Wohlergehen",
+    "entity.tracklist": "Gesänge",
+    "entity.single": "Ballade",
+    "entity.album": "Foliant",
+    "entity.artist": "Barde",
+    "entity.notOn": "Unbekannt im Reiche {platform}",
+    "entity.openOn": "Reise nach {platform}",
+    "entity.lyrics.title": "Worte der Macht",
+    "entity.lyrics.instrumental": "Keine Stimme erhebt sich; allein die Instrumente sprechen",
+    "entity.lyrics.unavailable": "Die Verse gingen in den Zeitaltern verloren",
+    "entity.lyrics.loading": "Entziffere die alten Runen...",
+    "entity.preview.title": "Flüstern",
+    "entity.preview.play": "Kurz lauschen",
+    "entity.preview.pause": "Saiten schweigen lassen",
+    "entity.qr.title": "Zwergensiegel",
+    "entity.qr.download": "Siegel prägen",
+    "entity.history.title": "Chroniken",
+    "entity.history.empty": "Noch keine Taten verzeichnet",
+    "entity.history.clear": "Archive verbrennen",
+    "entity.history.remove": "Verbannen",
+    "entity.embed.title": "Einmeißeln",
+    "entity.embed.copy": "Runen kopieren",
+    "entity.embed.copied": "Runen kopiert!",
+    "entity.share.title": "Kunde verbreiten",
+    "entity.share.copyLink": "Link an sich nehmen",
+    "entity.share.qr": "Zwergensiegel",
+    "entity.share.embed": "Einmeißeln",
+    "error.title": "Ein Schatten fällt",
+    "error.message": "Dunkelheit trübt die Musik-Kunde. Wappne dich und versuche es erneut.",
+    "error.back": "Zurück ins Auenland",
+    "notFound.title": "Im Düsterwald verirrt",
+    "notFound.message": "Nicht alle, die wandern, sind verloren – doch diese Seite existiert wahrlich nicht.",
+    "notFound.back": "Zurück ins Auenland",
+    "api.title": "Das Rote Buch der API",
+    "api.search": "Suchen",
+    "api.resolve": "Entschlüsseln",
+    "api.health": "Lebenskraft",
+    "api.examples": "Überlieferungen",
+    "api.playground": "Übungsplatz",
+    "unsupported.title": "Verbotene Kunde",
+    "unsupported.podcast": "Dies scheint eine gesprochene Chronik oder ein Hörbuch zu sein. Unsere Schmiedekunst vermag dies noch nicht zu binden.",
+    "unsupported.region": "Die Herrscher dieses Reiches untersagen dieses Lied in deinen Landen.",
   },
   "de-at": {
     "home.title": "lant",
@@ -228,6 +387,68 @@ const translations: Record<Locale, Record<string, string>> = {
     "unsupported.title": "Des geht leider ned",
     "unsupported.podcast": "Des schaut nach am Podcast oder Hörbuach aus. Des pockt des Werkl no ned, tut ma leid.",
     "unsupported.region": "Des derfst bei uns in Österreich leider ned horchn. Blöde G’schicht.",
+  },
+  sjn: {
+    "home.title": "lant",
+    "home.tagline": "Min gwedh a thorthad hain phain",
+    "home.search.placeholder": "Pedo mellon a minno, han ced...",
+    "home.search.resolving": "Heniad i ngwedh...",
+    "home.result.copy": "Adteithad",
+    "home.result.copied": "Adteithannen!",
+    "home.result.view": "Tiro i barf",
+    "home.showcase.label": "Tiro i gaer",
+    "home.showcase.title": "Tiro barf lant",
+    "home.showcase.desc": "Ill gwedh menna na barf aen a phain, i lîn chên nîn na phain glîr.",
+    "home.steps.title": "Man car",
+    "home.steps.1.title": "Mabo gwedh",
+    "home.steps.1.desc": "Mabo i ngwedh o linna-parf gîn.",
+    "home.steps.2.title": "Dorthad hí",
+    "home.steps.2.desc": "Dorthad hí na i barf or a caro.",
+    "home.steps.3.title": "Anna na phain",
+    "home.steps.3.desc": "I ngwedh eden gîn car na Spotify, Apple Music, Deezer, Tidal, YouTube a rim.",
+    "home.platforms": "Emyn mellon",
+    "home.footer.api": "Parf API a maer",
+    "entity.tracklist": "Linnod",
+    "entity.single": "Min lîn",
+    "entity.album": "Parf-lîn",
+    "entity.artist": "Lindor",
+    "entity.notOn": "Ú-vo na {platform}",
+    "entity.openOn": "Edro na {platform}",
+    "entity.lyrics.title": "Peth i lîn",
+    "entity.lyrics.instrumental": "Ú-bêd, gannel erui",
+    "entity.lyrics.unavailable": "Peth ú-vo",
+    "entity.lyrics.loading": "Cened i beth...",
+    "entity.preview.title": "Lastad",
+    "entity.preview.play": "Lasto thent",
+    "entity.preview.pause": "Daro",
+    "entity.qr.title": "Teith Dwarven",
+    "entity.qr.download": "Mabo Teith",
+    "entity.history.title": "Gwedh iaur",
+    "entity.history.empty": "Ú-vo gwedh iaur",
+    "entity.history.clear": "Gwaeda",
+    "entity.history.remove": "Eglatho",
+    "entity.embed.title": "Teithad",
+    "entity.embed.copy": "Adteithad teith",
+    "entity.embed.copied": "Adteithannen!",
+    "entity.share.title": "Anna",
+    "entity.share.copyLink": "Mabo gwedh",
+    "entity.share.qr": "Teith Dwarven",
+    "entity.share.embed": "Teithad",
+    "error.title": "Gwaen",
+    "error.message": "Dûr na i lîn. Caro ad.",
+    "error.back": "Dan na mar",
+    "notFound.title": "Ú-chired",
+    "notFound.message": "I barf hen ú-vo.",
+    "notFound.back": "Dan na mar",
+    "api.title": "Parf Carweg API",
+    "api.search": "Cened",
+    "api.resolve": "Heniad",
+    "api.health": "Maer",
+    "api.examples": "Teith",
+    "api.playground": "Talar",
+    "unsupported.title": "Ú-vo hen",
+    "unsupported.podcast": "Hen beth-parf. Ú-garant min gwedh a hen.",
+    "unsupported.region": "I lîn hen ú-vo na dor gîn.",
   },
   es: {
     "home.title": "lant",
