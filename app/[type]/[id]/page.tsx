@@ -45,27 +45,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const data = await getMusicDataCached(decoded.platform, decoded.type, decoded.platformId);
     const title = decoded.type === "artist" ? data.name : `${data.name} - ${data.artist}`;
     const canonicalUrl = `${BASE_URL}/${type}/${id}`;
-    const ogImageParams = new URLSearchParams({
-      title: data.name,
-      artist: data.artist || "",
-      description: `Listen to ${data.name}${data.artist ? ` by ${data.artist}` : ""} on any platform - Spotify, Apple Music, Deezer, Tidal, YouTube, and more.`,
-      image: data.image || "",
-    });
-    const ogImageUrl = `${BASE_URL}/api/og?${ogImageParams.toString()}`;
     const description = `Listen to ${data.name}${data.artist ? ` by ${data.artist}` : ""} on any platform - Spotify, Apple Music, Deezer, Tidal, YouTube, and more.`;
 
     const openGraph: Metadata["openGraph"] = {
       title,
-      description,
+      description: "",
       url: canonicalUrl,
       siteName: "lant",
       images: [
         {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
+          url: data.image || `${BASE_URL}/icon/Icon-512.png`,
           alt: `${data.name}${data.artist ? ` by ${data.artist}` : ""} - lant`,
-          type: "image/png",
         },
       ],
       ...(type === "artist"
@@ -94,10 +84,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
       openGraph,
       twitter: {
-        card: "summary_large_image",
+        card: "summary",
         title,
-        description,
-        images: [ogImageUrl],
+        description: "",
+        images: [data.image || `${BASE_URL}/icon/Icon-512.png`],
       },
       robots: {
         index: true,
