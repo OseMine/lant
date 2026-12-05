@@ -45,7 +45,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const data = await getMusicDataCached(decoded.platform, decoded.type, decoded.platformId);
     const title = decoded.type === "artist" ? data.name : `${data.name} - ${data.artist}`;
     const canonicalUrl = `${BASE_URL}/${type}/${id}`;
-    const description = `Listen to ${data.name}${data.artist ? ` by ${data.artist}` : ""} on any platform - Spotify, Apple Music, Deezer, Tidal, YouTube, and more.`;
 
     const openGraph: Metadata["openGraph"] = {
       title,
@@ -78,7 +77,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     return {
       title,
-      description,
+      description: "",
       alternates: {
         canonical: canonicalUrl,
       },
