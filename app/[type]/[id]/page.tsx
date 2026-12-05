@@ -51,12 +51,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: "",
       url: canonicalUrl,
       siteName: "lant",
-      images: [
-        {
-          url: data.image || `${BASE_URL}/icon/Icon-512.png`,
-          alt: `${data.name}${data.artist ? ` by ${data.artist}` : ""} - lant`,
-        },
-      ],
       ...(type === "artist"
         ? {
             type: "profile",
@@ -86,7 +80,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         card: "summary",
         title,
         description: "",
-        images: [data.image || `${BASE_URL}/icon/Icon-512.png`],
       },
       robots: {
         index: true,
