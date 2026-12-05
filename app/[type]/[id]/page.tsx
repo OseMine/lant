@@ -45,8 +45,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const data = await getMusicDataCached(decoded.platform, decoded.type, decoded.platformId);
     const title = decoded.type === "artist" ? data.name : `${data.name} - ${data.artist}`;
     const canonicalUrl = `${BASE_URL}/${type}/${id}`;
-    const imageSrc = data.image || "/images.svg";
-    const ogImageUrl = `${BASE_URL}/api/og?title=${encodeURIComponent(data.name)}&artist=${encodeURIComponent(data.artist || '')}&image=${encodeURIComponent(data.image || '')}`;
+    const ogImageParams = new URLSearchParams({
+      title: data.name,
+      artist: data.artist || "",
+      description: `Listen to ${data.name}${data.artist ? ` by ${data.artist}` : ""} on any platform - Spotify, Apple Music, Deezer, Tidal, YouTube, and more.`,
+      image: data.image || "",
+    });
+    const ogImageUrl = `${BASE_URL}/api/og?${ogImageParams.toString()}`;
     const description = `Listen to ${data.name}${data.artist ? ` by ${data.artist}` : ""} on any platform - Spotify, Apple Music, Deezer, Tidal, YouTube, and more.`;
 
     const openGraph: Metadata["openGraph"] = {
@@ -56,9 +61,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "lant",
       images: [
         {
-          url: imageSrc,
-          width: 400,
-          height: 400,
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
           alt: `${data.name}${data.artist ? ` by ${data.artist}` : ""} - lant`,
           type: "image/png",
         },

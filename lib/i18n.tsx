@@ -51,12 +51,10 @@ function detectLocale(): Locale {
 
   const targetLang = urlLang || browserLang;
 
-  // 2. Globales Easter Egg: 1:500 Chance auf Elbisch (Sindarin)
   if (Math.random() < 1 / 500) {
     return "sjn";
   }
 
-  // 3. Deutsch (inkl. Österreich 1:5 und Tolkien 1:100)
   if (targetLang === "de-at") {
     const roll = Math.random();
     if (roll < 0.01) return "de-tolkien"; // 1:100

@@ -79,11 +79,11 @@ export async function GET() {
         {
           method: "GET",
           path: "/api/og",
-          description: "Generate a dynamic 1200x630 Open Graph share image (SVG) with cover art, title, and artist.",
+          description: "Generate a branded 1200x630 PNG Open Graph share image with optional cover art, title, artist, and theme.",
           parameters: [
             { name: "title", in: "query", type: "string", required: true, description: "Entity title." },
             { name: "artist", in: "query", type: "string", required: false, description: "Artist name." },
-            { name: "image", in: "query", type: "string", required: false, description: "Cover art URL." },
+            { name: "image", in: "query", type: "string", required: false, description: "Cover art URL from a supported music image host." },
             { name: "theme", in: "query", type: "string", required: false, description: "'dark' (default) or 'light'." },
           ],
         },

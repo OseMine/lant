@@ -244,13 +244,13 @@ print(lyrics['plainLyrics'])`,
     method: "GET",
     path: "/api/og",
     title: "Generate an OG share image",
-    desc: "Create a styled 1200x630 Open Graph image for social sharing (Twitter cards, Discord embeds, WhatsApp).",
+    desc: "Create a branded 1200x630 PNG Open Graph image for social sharing (Twitter cards, Discord embeds, WhatsApp).",
     request: {
       title: "The Less I Know The Better",
       artist: "Tame Impala",
       theme: "dark",
     },
-    curl: `curl -o card.svg "https://lant.lol/api/og?title=The%20Less%20I%20Know%20The%20Better&artist=Tame%20Impala&theme=dark"`,
+    curl: `curl -o card.png "https://lant.lol/api/og?title=The%20Less%20I%20Know%20The%20Better&artist=Tame%20Impala&theme=dark"`,
     js: `// Use directly as an image URL in Open Graph meta tags
 const ogImage = '/api/og?title=The%20Less%20I%20Know%20The%20Better&artist=Tame%20Impala';
 
@@ -262,20 +262,11 @@ params = {
     'theme': 'dark'
 }
 r = requests.get('https://lant.lol/api/og', params=params)
-with open('card.svg', 'wb') as f:
+with open('card.png', 'wb') as f:
     f.write(r.content)`,
-    response: `<!-- SVG response with Content-Type: image/svg+xml -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <defs>
-    <linearGradient id="bg" ...
-    <linearGradient id="accent" ...
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <image x="80" y="140" width="300" height="300" rx="24" .../>
-  <text x="440" y="220" font-size="48" font-weight="700">The Less I Know...</text>
-  <rect x="440" y="340" width="200" height="50" rx="25" fill="url(#accent)"/>
-  <text x="540" y="372" font-size="20">Open in lant</text>
-</svg>`,
+    response: `PNG image response
+Content-Type: image/png
+Dimensions: 1200 × 630`,
   },
   {
     id: "health",
